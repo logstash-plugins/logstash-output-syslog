@@ -276,8 +276,11 @@ class LogStash::Outputs::Syslog < LogStash::Outputs::Base
   def setup_ssl
     require "openssl"
     ssl_context = OpenSSL::SSL::SSLContext.new
-    ssl_context.cert = OpenSSL::X509::Certificate.new(File.read(@ssl_certificate))
-    ssl_context.key = OpenSSL::PKey::read(File.read(@ssl_key),@ssl_key_passphrase)
+    if @ssl_certificate && @ssl_key
+      # client authentication is optional
+      ssl_context.cert = OpenSSL::X509::Certificate.new(File.read(@ssl_certificate))
+      ssl_context.key = OpenSSL::PKey::read(File.read(@ssl_key),@ssl_key_passphrase)
+    end
     ssl_context.ciphers = @ssl_cipher_suites if @ssl_cipher_suites&.any?
     if @ssl_verify
       cert_store = OpenSSL::X509::Store.new
@@ -317,6 +320,11 @@ class LogStash::Outputs::Syslog < LogStash::Outputs::Base
 
   def validate_options
     if ssl?
+      # A client certificate and its private key are only usable together.
+      if @ssl_certificate.nil? != @ssl_key.nil?
+        raise LogStash::ConfigurationError, "ssl_certificate and ssl_key must both be set to use client authentication, but only #{@ssl_certificate ? 'ssl_certificate' : 'ssl_key'} is set"
+      end
+
       # Check if ssl_crl_check was provided while ssl_crl_path is not set.
       if original_params.key?("ssl_crl_check") && @ssl_crl_path.nil?
         raise LogStash::ConfigurationError, "ssl_crl_check is set but ssl_crl_path is not set"

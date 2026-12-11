@@ -234,6 +234,40 @@ describe LogStash::Outputs::Syslog do
 
   end
 
+  context "client certificate is optional" do
+    let(:options) { { "host" => "localhost", "port" => port, "protocol" => "ssl-tcp" } }
+
+    context "without ssl_certificate and ssl_key" do
+      it "register succeeds" do
+        expect { subject.register }.not_to raise_error
+      end
+    end
+
+    context "with ssl_certificate_authorities only" do
+      let(:options) { super().merge("ssl_certificate_authorities" => [File.join(FIXTURES_PATH, "ca.pem")]) }
+
+      it "register succeeds" do
+        expect { subject.register }.not_to raise_error
+      end
+    end
+
+    context "with ssl_certificate but without ssl_key" do
+      let(:options) { super().merge("ssl_certificate" => File.join(FIXTURES_PATH, "client.pem")) }
+
+      it "should raise ConfigurationError" do
+        expect { subject.register }.to raise_error(LogStash::ConfigurationError, /ssl_certificate and ssl_key must both be set.*only ssl_certificate is set/)
+      end
+    end
+
+    context "with ssl_key but without ssl_certificate" do
+      let(:options) { super().merge("ssl_key" => File.join(FIXTURES_PATH, "client-key.pem")) }
+
+      it "should raise ConfigurationError" do
+        expect { subject.register }.to raise_error(LogStash::ConfigurationError, /ssl_certificate and ssl_key must both be set.*only ssl_key is set/)
+      end
+    end
+  end
+
   context "CRL options validation" do
     let(:options) { { "host" => "localhost", "port" => port, "protocol" => "ssl-tcp", "ssl_verify" => true,
       "ssl_certificate" => File.join(FIXTURES_PATH, "client.pem"),
