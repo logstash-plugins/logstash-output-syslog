@@ -1,5 +1,5 @@
 ## 3.1.1
-  - Fixed RFC5424 header fields (timestamp, host, appname, procid, msgid) being emitted empty instead of as NILVALUE `-` [#73](https://github.com/logstash-plugins/logstash-output-syslog/issues/73)
+  - Fixed RFC5424 header fields (timestamp, host, appname, procid, msgid) being emitted empty instead of as NILVALUE `-` [#87](https://github.com/logstash-plugins/logstash-output-syslog/pull/87)
 
 ## 3.1.0
   - Change codec instance comparison [#69](https://github.com/logstash-plugins/logstash-output-syslog/pull/69)
