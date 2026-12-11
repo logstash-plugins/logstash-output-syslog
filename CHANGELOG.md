@@ -1,3 +1,6 @@
+## 3.1.1
+  - Fix: `protocol => "ssl-tcp"` no longer fails with "no implicit conversion of nil into String" when no client certificate is configured. `ssl_certificate` and `ssl_key` are optional and only loaded when both are set; setting only one of them is now a configuration error [#56](https://github.com/logstash-plugins/logstash-output-syslog/issues/56), [#42](https://github.com/logstash-plugins/logstash-output-syslog/issues/42)
+
 ## 3.1.0
   - Change codec instance comparison [#69](https://github.com/logstash-plugins/logstash-output-syslog/pull/69)
   - Added support for RFC5424 structured data [#67](https://github.com/logstash-plugins/logstash-output-syslog/pull/67)

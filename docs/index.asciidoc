@@ -196,7 +196,7 @@ to help you build a new value from other parts of the event.
   * Value type is <<path,path>>
   * There is no default value for this setting.
 
-SSL certificate path
+SSL client certificate path. Optional; if set, `ssl_key` must be set as well.
 
 [id="plugins-{type}s-{plugin}-ssl_certificate_authorities"]
 ===== `ssl_certificate_authorities`
