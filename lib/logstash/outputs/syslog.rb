@@ -218,6 +218,8 @@ class LogStash::Outputs::Syslog < LogStash::Outputs::Base
       msgid = event.sprintf(@msgid)
       sd = @structured_data.empty? ? "-" : event.sprintf(@structured_data)
       timestamp = event.sprintf("%{+YYYY-MM-dd'T'HH:mm:ss.SSSZZ}")
+      # RFC 5424 requires NILVALUE ("-") for header fields without a value
+      timestamp, sourcehost, appname, procid, msgid = [timestamp, sourcehost, appname, procid, msgid].map { |field| field.to_s.empty? ? "-" : field }
       syslog_msg = "<#{priority.to_s}>1 #{timestamp} #{sourcehost} #{appname} #{procid} #{msgid} #{sd} #{message}"
     end
 
