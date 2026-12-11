@@ -46,6 +46,37 @@ describe LogStash::Outputs::Syslog do
     it_behaves_like "syslog output"
   end
 
+  context "rfc 5424 with empty header fields" do
+    let(:event) { LogStash::Event.new({"message" => "bar", "host" => "baz"}) }
+    let(:options) { {"rfc" => "rfc5424", "host" => "foo", "port" => "123", "sourcehost" => "", "appname" => "", "procid" => "", "msgid" => ""} }
+    let(:output) { /^<13>1 #{RFC3339_DATE_TIME_REGEX} - - - - - bar\n/m }
+
+    it_behaves_like "syslog output"
+  end
+
+  context "rfc 5424 with sprintf header fields resolving to empty strings" do
+    let(:event) { LogStash::Event.new({"message" => "bar", "host" => "", "appname" => "", "procid" => "", "msgid" => ""}) }
+    let(:options) { {"rfc" => "rfc5424", "host" => "foo", "port" => "123", "appname" => "%{appname}", "procid" => "%{procid}", "msgid" => "%{msgid}"} }
+    let(:output) { /^<13>1 #{RFC3339_DATE_TIME_REGEX} - - - - - bar\n/m }
+
+    it_behaves_like "syslog output"
+  end
+
+  context "rfc 5424 without @timestamp" do
+    let(:event) { LogStash::Event.new({"message" => "bar", "host" => "baz"}).tap { |e| e.remove("@timestamp") } }
+    let(:options) { {"rfc" => "rfc5424", "host" => "foo", "port" => "123"} }
+    let(:output) { /^<13>1 - baz LOGSTASH - - - bar\n/m }
+
+    it_behaves_like "syslog output"
+  end
+
+  context "rfc 3164 keeps empty header fields untouched" do
+    let(:options) { {"host" => "foo", "port" => "123", "sourcehost" => "", "appname" => "", "procid" => ""} }
+    let(:output) { /^<13>#{RFC3164_DATE_TIME_REGEX}  \[\]: bar\n/m }
+
+    it_behaves_like "syslog output"
+  end
+
   context "calculate priority" do
     let(:options) { {"host" => "foo", "port" => "123", "facility" => "mail", "severity" => "critical"} }
     let(:output) { /^<18>#{RFC3164_DATE_TIME_REGEX} baz LOGSTASH\[-\]: bar\n/m }
